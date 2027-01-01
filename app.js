@@ -54,10 +54,10 @@
 
   const SETUP_CHECKLIST = [
     { id: "tiles", text: "Prepara 10 tessere indice di carta e scrivi su ciascuna le lettere indicate qui sopra." },
-    { id: "slips", text: "Prepara foglietti Parola bianchi e una penna/matita per ogni giocatore." },
-    { id: "gen0", text: "In Generazione 0 create su carta 18 parole base: le 4 obbligatorie (Sì, No, Io, Sapere / Capire) + altre 14." },
+    { id: "slips", text: "Prepara foglietti Parola (Significato | Pronuncia) e una penna/matita." },
+    { id: "gen0", text: "In Generazione 0 create 18 parole base: le 4 obbligatorie + altre 14." },
     { id: "pron", text: "Controlla le 3 regole di pronuncia: stile sonoro coerente, nessun duplicato, non simile al significato italiano." },
-    { id: "gest", text: "Ricorda: i gesti sono ammessi solo in Gen 1 e Gen 2. Dalla Gen 3 in poi sono vietati." },
+    { id: "gest", text: "Ricorda: i gesti sono ammessi solo in Generazione 1 e Generazione 2. Dalla Generazione 3 in poi sono vietati." },
     { id: "oldlang", text: "Durante la fase di Spiegazione è vietato parlare in italiano (tranne quando si spende 1 segnalino per rispondere)." }
   ];
 
@@ -872,13 +872,6 @@
           </div>
         </div>
 
-        <details>
-          <summary>Elementi presenti nella tavola (solo riferimento)</summary>
-          <ul class="small muted" style="margin:6px 0 0; padding-left:18px;">
-            ${(card.elements || []).map((e) => `<li>${escapeHtml(e)}</li>`).join("")}
-          </ul>
-        </details>
-
         <button id="modal-done-btn" class="btn primary block" type="button">Chiudi tavola</button>
       </div>
     `);
@@ -912,7 +905,7 @@
         <div class="row between">
           <div>
             <h3 style="margin:0;">Aiuto Antenato — Scegli una tavola</h3>
-            <small class="muted">Il Mentore apre una tavola e indica <strong>un solo elemento</strong> nel dipinto.</small>
+            <small class="muted">Il Mentore apre una tavola e indica <strong>un solo elemento</strong> nel dipinto rupestre.</small>
           </div>
           <button id="modal-close-anc" class="icon-btn" type="button">✕</button>
         </div>
@@ -1078,19 +1071,12 @@
         </div>
 
         <div>
-          <label class="field-label" for="setup-token-rule">Gestione Segnalini Spiegazione tra i round</label>
+          <label class="field-label" for="setup-token-rule">Ricarica Segnalini Spiegazione tra i round</label>
           <select id="setup-token-rule">
-            <option value="official" ${ui.setupTokenRule === "official" ? "selected" : ""}>Ufficiale Creolingo (Gen 1: +5, Gen 2: +4, Gen 3: +3, Gen 4: +2, Gen 5: +1 — max 5)</option>
+            <option value="official" ${ui.setupTokenRule === "official" ? "selected" : ""}>Ufficiale Creolingo (ricarica ogni round)</option>
             <option value="per_gen" ${ui.setupTokenRule === "per_gen" ? "selected" : ""}>Conservativa (ricarica solo al cambio generazione)</option>
             <option value="pool_once" ${ui.setupTokenRule === "pool_once" ? "selected" : ""}>Riserva unica (5 segnalini totali, nessuna ricarica)</option>
           </select>
-          <p class="small muted" style="margin:5px 0 0;">
-            Nota: con la regola ufficiale, in <strong>Gen 1</strong> si aggiungono fino a <strong>+5</strong> segnalini a ogni round, quindi anche dopo 4 errori al round 1 il round 2 (ancora Gen 1) riparte da 5/5. Se preferisci una sfida più dura scegli «Conservativa».
-          </p>
-        </div>
-
-        <div class="callout small">
-          Ogni nuova partita inizia dalla <strong>Generazione 0</strong> (4 parole obbligatorie + 14 libere su carta, con le 5 tavole rupestri).
         </div>
 
         <button id="btn-start-game" class="btn gold block" type="button">Inizia nuova partita</button>
@@ -1122,7 +1108,6 @@
 
         <p class="muted" style="margin:0;">
           Create sui foglietti cartacei <strong>4 parole obbligatorie + 14 altre parole base</strong> (totale <strong>${GEN0_TOTAL_WORDS}</strong>) ispirandovi alle 5 tavole rupestri qui sotto.
-          Non serve digitarle qui: potrete registrare tutti i termini nella schermata finale.
         </p>
 
         <div class="stack-sm">
@@ -1146,16 +1131,13 @@
 
         <label class="check-item">
           <input id="gen0-ritual" type="checkbox" ${game.gen0.ritualDone ? "checked" : ""} />
-          <span><strong>Rituale dell'Incontro completato</strong>: ognuno si è presentato solo nella Nuova Lingua usando «Io» e «Sapere».</span>
+          <span><strong>Rituale dell'Incontro completato</strong>: ognuno si è presentato solo nella Nuova Lingua usando «Io» e «Sapere / Capire».</span>
         </label>
 
         <button id="btn-gen0-finish" class="btn gold block" type="button">
           Completa Gen 0 e inizia Round 1
         </button>
 
-        <button id="btn-cancel-inline" class="btn danger-ghost block sm" type="button">
-          Annulla partita e torna alla home
-        </button>
       </section>
 
       <section class="card stack-sm">
@@ -1202,9 +1184,7 @@
         </div>
 
         <div class="callout" style="text-align:left;">
-          <div><strong>Gesti in Gen ${slot.gen}:</strong> ${gm.gestures ? '<span style="color:var(--success);font-weight:700;">SÌ, ammessi</span>' : '<span style="color:var(--danger);font-weight:700;">NO, vietati</span>'}</div>
-          <div style="margin-top:4px;"><strong>Previsione Segnalini Spiegazione:</strong> da <strong>${refillPreview.before}</strong> → +${refillPreview.added} → <strong>${refillPreview.after}/${MAX_ENLIGHTEN}</strong></div>
-          <div class="small muted">${escapeHtml(refillPreview.explanation)}</div>
+          <div><strong>Gesti in Gen ${slot.gen}:</strong> ${gm.gestures ? '<span style="color:var(--success);font-weight:700;">Ammessi</span>' : '<span style="color:var(--danger);font-weight:700;"> Vietati</span>'}</div>
         </div>
 
         <button id="btn-reveal-prepare" class="btn primary block" type="button">
@@ -1213,10 +1193,6 @@
       </section>
 
       ${renderDevTokensPanel()}
-
-      <button id="btn-cancel-inline" class="btn danger-ghost block sm" type="button">
-        Annulla partita e torna alla schermata principale
-      </button>
     `;
   }
 
@@ -1290,10 +1266,6 @@
           <button id="btn-confirm-word" class="btn gold" type="button" ${ui.selectedWordIdx == null ? "disabled" : ""}>Inizia Spiegazione →</button>
         </div>
       </section>
-
-      <button id="btn-cancel-inline" class="btn danger-ghost block sm" type="button">
-        Annulla partita e torna alla schermata principale
-      </button>
     `;
   }
 
@@ -1311,9 +1283,6 @@
         </div>
 
         ${ref ? `
-          <div class="callout small">
-            Ricarica avvio round: rimasti <strong>${ref.before}</strong> · aggiunti <strong>+${ref.added}</strong> (${escapeHtml(ref.explanation)}) → <strong>${ref.after}/${MAX_ENLIGHTEN}</strong>.
-          </div>
         ` : ""}
 
         <div class="callout warn small">
@@ -1337,7 +1306,7 @@
             <button id="btn-fail-round" class="btn danger block" type="button">Concludi round come Fallimento</button>
           </div>
         ` : `
-          <button id="btn-fail-round" class="btn sm ghost block" type="button">Termina come Fallimento (arresa)</button>
+          <button id="btn-fail-round" class="btn sm ghost block" type="button">Termina come Fallimento</button>
         `}
 
         <div class="divider"></div>
@@ -1380,10 +1349,6 @@
         </div>
 
       </section>
-
-      <button id="btn-cancel-inline" class="btn danger-ghost block sm" type="button">
-        Annulla partita e torna alla schermata principale
-      </button>
     `;
   }
 
@@ -1413,13 +1378,12 @@
         <div class="callout small">
           <strong>Segnalini Spiegazione rimasti sul tabellone:</strong> ${game.enlightenUnused}/${MAX_ENLIGHTEN}.
           ${isLast ? " Questo era l'ultimo round!" : " I segnalini usati tornano in riserva."}
-          <div class="muted" style="margin-top:3px;">Potrai salvare i termini (nuova e vecchia lingua) nella schermata finale.</div>
         </div>
 
         <div class="card soft stack-sm">
           <h3 style="margin:0;">Parola Extra (facoltativo)</h3>
           <p class="small muted" style="margin:0;">
-            Spendi <strong>2 segnalini dello stesso tipo</strong> oppure <strong>1 ★ Meraviglia</strong> (girati su «usati»: contano ancora nei punti Esperti) per aggiungere subito una parola su carta.
+            Spendi <strong>2 segnalini dello stesso tipo</strong> oppure <strong>1 ★ Meraviglia</strong> per aggiungere subito una parola su carta.
           </p>
           <div class="row">
             ${["Q", "C", "M", "S"].map((k) => `
@@ -1439,10 +1403,6 @@
       </section>
 
       ${renderDevTokensPanel()}
-
-      <button id="btn-cancel-inline" class="btn danger-ghost block sm" type="button">
-        Annulla partita e torna alla schermata principale
-      </button>
     `;
   }
 
@@ -1532,11 +1492,11 @@
             <div class="dict-row-fields">
               <div>
                 <label class="field-label" for="end-custom-pron">Nuova lingua</label>
-                <input id="end-custom-pron" type="text" placeholder="Es. Koralto" value="${escapeHtml(ui.endDraftPron || "")}" />
+                <input id="end-custom-pron" type="text" placeholder="" value="${escapeHtml(ui.endDraftPron || "")}" />
               </div>
               <div>
                 <label class="field-label" for="end-custom-mean">Vecchia lingua (IT)</label>
-                <input id="end-custom-mean" type="text" placeholder="Es. Acqua" value="${escapeHtml(ui.endDraftMean || "")}" />
+                <input id="end-custom-mean" type="text" placeholder="" value="${escapeHtml(ui.endDraftMean || "")}" />
               </div>
             </div>
             <button id="btn-add-custom-word" class="btn primary block sm" type="button">+ Aggiungi parola</button>
@@ -1556,7 +1516,7 @@
               <div class="row">${renderTokenPills(h.tokens)}</div>
               <div>
                 <label class="field-label">Nuova lingua (pronuncia)</label>
-                <input type="text" data-end-pron="${h.roundNumber}" placeholder="Es. Koralto" value="${escapeHtml(game.wordPronunciations[h.roundNumber] ?? h.pronunciation ?? "")}" />
+                <input type="text" data-end-pron="${h.roundNumber}" placeholder="" value="${escapeHtml(game.wordPronunciations[h.roundNumber] ?? h.pronunciation ?? "")}" />
               </div>
             </div>
           `).join("") : `<p class="small muted">Nessun termine indovinato registrato.</p>`}
@@ -1605,7 +1565,7 @@
         <h2 style="margin:0;">Note & Giocatori</h2>
         <div>
           <label class="field-label" for="end-players">Giocatori che hanno partecipato</label>
-          <input id="end-players" type="text" placeholder="Es. Marco, Giulia, Luca, Sara, Elena…" value="${escapeHtml(game.playersText || "")}" />
+          <input id="end-players" type="text" placeholder="" value="${escapeHtml(game.playersText || "")}" />
         </div>
         <div>
           <label class="field-label" for="end-notes">Note della partita</label>
@@ -1618,9 +1578,6 @@
 
         <button id="btn-finish-new-game" class="btn primary block" type="button">
           Chiudi e torna alla home per una nuova partita
-        </button>
-        <button id="btn-cancel-inline" class="btn danger-ghost block sm" type="button">
-          Scarta senza salvare / Annulla partita
         </button>
       </section>
     `;
@@ -1686,7 +1643,7 @@
         <p class="small muted" style="margin:0;">${escapeHtml(iv.note)}</p>
       </section>
 
-      <section class="card stack-sm">
+      <section class="ccard gen-border stack">
         <h3 style="margin:0;">Checklist preparazione (carta e penna)</h3>
         ${SETUP_CHECKLIST.map((item) => `
           <label class="check-item">
@@ -1696,7 +1653,7 @@
         `).join("")}
       </section>
 
-      <section class="card stack-sm">
+      <section class="card gen-border stack">
         <h3 style="margin:0;">Generazioni, carte, ricarica gettoni e gesti</h3>
         <div class="table-wrap">
           <table class="data-table">
@@ -1712,18 +1669,18 @@
             </tbody>
           </table>
         </div>
-        <div class="callout small">
-          <strong>Perché al Round 2 posso ritrovarmi 5 gettoni?</strong> Per regolamento ufficiale i segnalini spesi tornano nella riserva esterna e ogni round si aggiunge la quota della Generazione (+5 in Gen 1, +4 in Gen 2…). Quindi in Gen 1, anche sbagliando 4 volte al Round 1, al Round 2 (ancora Gen 1) si somma +5 e si torna a 5/5. Puoi cambiare questa regola all'avvio scegliendo <em>Conservativa</em>.
-        </div>
       </section>
 
-      <section class="card stack-sm">
+      <section class="card gen-border stack">
         <h3 style="margin:0;">Regole chiave e punteggio Esperti</h3>
         <ul class="small muted" style="margin:0; padding-left:18px;">
           <li><strong>4 Parole obbligatorie in Gen 0:</strong> Sì, No, Io, Sapere / Capire (+ esattamente 14 altre su carta = <strong>18 totali</strong>).</li>
-          <li><strong>Parola di Supporto:</strong> temporanea su carta per aiutare il Mentore; <em>non</em> entra nel dizionario in automatico (puoi aggiungerla nella schermata finale).</li>
+          <li><strong>Parola di Supporto:</strong> temporanea su carta per aiutare il Mentore; <em>non</em> entra nel dizionario.</li>
           <li><strong>Fallimento:</strong> la parola principale si archivia comunque nel dizionario, ma non si ricevono Segnalini Sviluppo.</li>
           <li><strong>Parola Extra:</strong> 2 segnalini uguali oppure 1 ★ girati su «usati» (in Esperti contano comunque per il punteggio!).</li>
+          <li><strong>Antenato:</strong> Il Mentore apre una tavola e indica un solo elemento nel dipinto rupestre.</li>
+          <li><strong>Telepatia:</strong> il Mentore scrive il significato della Parola di Supporto.</li>
+          <li><strong>Ispirazione:</strong> il Mentore indica una lettera nel dizionario.</li>
           <li><strong>Punteggio Esperti:</strong> Q/C/M/S = 1 pt, ★ = 3 pt, ogni set completo (Q+C+M+S, con ★ jolly) = +4 pt.</li>
           <li><strong>Livelli:</strong> 0–23 Liv. 0 · 24–34 Liv. 1 · 35–66 Liv. 2 · 67+ Liv. 3.</li>
         </ul>
