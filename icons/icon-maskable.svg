@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Creolingo Pirata">
+  <rect width="512" height="512" fill="#181514"/>
+  <g transform="translate(256 256) scale(0.84) translate(-256 -256)">
+    <circle cx="256" cy="256" r="190" fill="#261f1b" stroke="#c4723e" stroke-width="9"/>
+    <g fill="#f6ecd8">
+      <circle cx="256" cy="100" r="11" fill="#e5b361"/>
+      <circle cx="334" cy="121" r="6"/>
+      <circle cx="391" cy="178" r="6"/>
+      <circle cx="412" cy="256" r="11" fill="#e5b361"/>
+      <circle cx="391" cy="334" r="6"/>
+      <circle cx="334" cy="391" r="6"/>
+      <circle cx="256" cy="412" r="11" fill="#e5b361"/>
+      <circle cx="178" cy="391" r="6"/>
+      <circle cx="121" cy="334" r="6"/>
+      <circle cx="100" cy="256" r="11" fill="#e5b361"/>
+      <circle cx="121" cy="178" r="6"/>
+      <circle cx="178" cy="121" r="6"/>
+    </g>
+    <polygon points="256,144 282,230 368,256 282,282 256,368 230,282 144,256 230,230" fill="#e5b361"/>
+    <polygon points="256,214 298,256 256,298 214,256" fill="#181514"/>
+    <circle cx="256" cy="256" r="20" fill="#c4723e"/>
+    <path d="M158 358 Q206 340 256 358 T354 358" fill="none" stroke="#f6ecd8" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>
