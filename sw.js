@@ -1,5 +1,5 @@
-/* Creolingo Pirata — Service Worker offline-first v4 */
-const CACHE_NAME = "creolingo-pirata-v4";
+/* Creolingo Pirata — Service Worker offline-first v5 */
+const CACHE_NAME = "creolingo-pirata-v5";
 
 const CORE_ASSETS = [
   "./",

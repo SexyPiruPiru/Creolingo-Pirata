@@ -1,4 +1,4 @@
-/* Creolingo Pirata — Stili v3 (Warm Obsidian / Parchment Light + Gen accents) */
+/* Creolingo Pirata — Stili v4 (Warm Obsidian / Parchment Light + Gen accents) */
 :root {
   --bg: #141210;
   --surface: #1d1a17;
@@ -849,4 +849,56 @@ details summary {
   font-size: 13px;
   color: var(--text-muted);
   padding: 4px 0;
+}
+
+/* Selettore numerico 1-5 separato dalla carta */
+.secret-box,
+.hold-zone {
+  -webkit-touch-callout: none;
+}
+
+.word-option.readonly {
+  cursor: default;
+}
+
+.word-option.selected .word-option-num {
+  background: var(--gen-accent);
+  color: #fff;
+}
+
+.word-num-picker {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.word-num-btn {
+  appearance: none;
+  height: 50px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.word-num-btn:active {
+  transform: scale(0.95);
+}
+
+.word-num-btn.active {
+  background: var(--gen-accent);
+  border-color: var(--gen-accent);
+  border-color: color-mix(in srgb, var(--gen-accent) 70%, white 20%);
+  color: #fff;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gen-accent) 30%, transparent);
 }

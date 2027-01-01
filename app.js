@@ -1,4 +1,4 @@
-/* Creolingo Pirata — Logica Applicazione v4 (offline-first, no external deps) */
+/* Creolingo Pirata — Logica Applicazione v5 (offline-first, no external deps) */
 (function () {
   "use strict";
 
@@ -171,6 +171,7 @@
   let undoStack = loadJSON(STORAGE_KEYS.undo, []);
   let archive = loadJSON(STORAGE_KEYS.archive, []);
   let toastTimer = null;
+  let resetHoldReveal = null;
 
   function migrateGame(g) {
     if (!g) return null;
@@ -1233,19 +1234,19 @@
         </div>
 
         <p class="muted" style="margin:0;">
-          Tieni premuto il pulsante tratteggiato per leggere le 5 Conoscenze senza spoilerare agli altri (supporto multi-touch: tocca 1–5 con l'altro dito).
+          Tieni premuto per leggere la carta, poi scegli il numero corrispondente (1–5) nei pulsanti qui sotto.
         </p>
 
         <div id="secret-prepare-box" class="secret-box ${ui.secretHeld ? "revealed" : ""}">
           <div class="secret-content stack-sm">
             ${card.items.map((item, idx) => `
-              <button type="button" class="word-option ${ui.selectedWordIdx === idx ? "selected" : ""}" data-select-word="${idx}">
+              <div class="word-option readonly ${ui.selectedWordIdx === idx ? "selected" : ""}" data-word-preview="${idx}">
                 <span class="row nowrap" style="gap:9px;">
                   <span class="word-option-num">${idx + 1}</span>
                   <strong>${escapeHtml(item.text)}</strong>
                 </span>
                 <span class="row" style="gap:4px;">${renderTokenPills(item.tokens)}</span>
-              </button>
+              </div>
             `).join("")}
           </div>
           <div class="secret-veil">
@@ -1258,11 +1259,25 @@
           👁 Tieni premuto qui per leggere la carta
         </button>
 
-        ${ui.selectedWordIdx != null ? `
-          <div class="callout ok small">
-            Hai selezionato l'opzione <strong>#${ui.selectedWordIdx + 1}</strong> (resta nascosta finché non tieni premuto).
+        <div class="stack-sm">
+          <label class="field-label">Scegli il numero della parola (1–5)</label>
+          <div class="word-num-picker" role="group" aria-label="Seleziona il numero della parola">
+            ${card.items.map((_, idx) => `
+              <button
+                type="button"
+                class="word-num-btn ${ui.selectedWordIdx === idx ? "active" : ""}"
+                data-select-word="${idx}"
+                aria-pressed="${ui.selectedWordIdx === idx ? "true" : "false"}"
+                aria-label="Seleziona parola numero ${idx + 1}"
+              >${idx + 1}</button>
+            `).join("")}
           </div>
-        ` : `<div class="small muted">Seleziona 1 delle 5 opzioni mentre tieni premuto per svelare.</div>`}
+          <div id="selected-word-status" class="${ui.selectedWordIdx != null ? "callout ok small" : "small muted"}">
+            ${ui.selectedWordIdx != null
+              ? `Hai selezionato il numero <strong>#${ui.selectedWordIdx + 1}</strong> (la parola resta nascosta finché non tieni premuto).`
+              : `Nessun numero selezionato: tocca 1–5 dopo aver letto la carta.`}
+          </div>
+        </div>
 
         <div class="callout small">
           <strong>Segnalini al via del round:</strong> rimasti <strong>${refillPreview.before}</strong> + ricarica <strong>${refillPreview.added}</strong> = <strong>${refillPreview.after}/${MAX_ENLIGHTEN}</strong> · Gesti: <strong>${gm.gestures ? "SÌ" : "NO"}</strong>
@@ -1272,7 +1287,7 @@
           ${game.mode === "expert" && !game.redrawUsed ? `
             <button id="btn-redraw" class="btn sm" type="button">Ripesca carta (1×)</button>
           ` : `<span></span>`}
-          <button id="btn-confirm-word" class="btn gold" type="button">Inizia Spiegazione →</button>
+          <button id="btn-confirm-word" class="btn gold" type="button" ${ui.selectedWordIdx == null ? "disabled" : ""}>Inizia Spiegazione →</button>
         </div>
       </section>
 
@@ -1840,7 +1855,10 @@
   function bindHoldReveal(boxId) {
     const btn = document.getElementById("hold-reveal-btn");
     const box = document.getElementById(boxId);
-    if (!btn || !box) return;
+    if (!btn || !box) {
+      resetHoldReveal = null;
+      return;
+    }
     const activePointers = new Set();
 
     const setRevealed = (on) => {
@@ -1849,19 +1867,36 @@
       btn.classList.toggle("active", on);
     };
 
+    resetHoldReveal = () => {
+      activePointers.clear();
+      setRevealed(false);
+    };
+
     btn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
+      if (btn.setPointerCapture) {
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      }
       activePointers.add(e.pointerId);
       setRevealed(true);
     });
+
     const endPointer = (e) => {
+      if (btn.releasePointerCapture) {
+        try {
+          if (btn.hasPointerCapture && btn.hasPointerCapture(e.pointerId)) {
+            btn.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {}
+      }
       activePointers.delete(e.pointerId);
       if (activePointers.size === 0) setRevealed(false);
     };
+
     btn.addEventListener("pointerup", endPointer);
     btn.addEventListener("pointercancel", endPointer);
+    btn.addEventListener("lostpointercapture", endPointer);
     btn.addEventListener("pointerleave", (e) => {
-      // mantieni se catturato su touch
       if (e.pointerType === "mouse") endPointer(e);
     });
     btn.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -1922,15 +1957,43 @@
 
     // Prepare
     bindHoldReveal("secret-prepare-box");
+    const selectWord = (idx) => {
+      ui.selectedWordIdx = idx;
+      document.querySelectorAll(".word-num-btn").forEach((b) => {
+        const active = Number(b.dataset.selectWord) === idx;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      document.querySelectorAll("[data-word-preview]").forEach((el) => {
+        el.classList.toggle("selected", Number(el.dataset.wordPreview) === idx);
+      });
+      const status = document.getElementById("selected-word-status");
+      if (status) {
+        status.className = "callout ok small";
+        status.innerHTML = `Hai selezionato il numero <strong>#${idx + 1}</strong> (la parola resta nascosta finché non tieni premuto).`;
+      }
+      const confirmBtn = document.getElementById("btn-confirm-word");
+      if (confirmBtn) confirmBtn.disabled = false;
+    };
+    const numTouchStarts = new Map();
     document.querySelectorAll("[data-select-word]").forEach((btn) => {
-      btn.onclick = () => {
-        ui.selectedWordIdx = Number(btn.dataset.selectWord);
-        document.querySelectorAll("[data-select-word]").forEach((b) => {
-          b.classList.toggle("selected", Number(b.dataset.selectWord) === ui.selectedWordIdx);
-        });
-        const confirmBtn = document.getElementById("btn-confirm-word");
-        if (confirmBtn) confirmBtn.disabled = false;
-      };
+      const idx = Number(btn.dataset.selectWord);
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        numTouchStarts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      });
+      btn.addEventListener("pointerup", (e) => {
+        const start = numTouchStarts.get(e.pointerId);
+        numTouchStarts.delete(e.pointerId);
+        if (!start) return;
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 14) {
+          selectWord(idx);
+        }
+      });
+      btn.addEventListener("pointercancel", (e) => {
+        numTouchStarts.delete(e.pointerId);
+      });
+      btn.addEventListener("click", () => selectWord(idx));
     });
     const redrawBtn = document.getElementById("btn-redraw");
     if (redrawBtn) redrawBtn.onclick = expertRedraw;
@@ -2186,13 +2249,20 @@
       if (e.target.id === "modal-backdrop") closeModal();
     });
 
-    // Oscura automaticamente se si cambia app/scheda
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden && ui.secretHeld) {
+    // Oscura automaticamente se si cambia app/scheda o la finestra perde focus
+    const forceHideSecret = () => {
+      if (resetHoldReveal) {
+        resetHoldReveal();
+      } else {
         ui.secretHeld = false;
         document.querySelectorAll(".secret-box").forEach((b) => b.classList.remove("revealed"));
+        document.querySelectorAll(".hold-zone").forEach((b) => b.classList.remove("active"));
       }
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) forceHideSecret();
     });
+    window.addEventListener("blur", forceHideSecret);
 
     // Service Worker
     if ("serviceWorker" in navigator) {
